@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주봉 급락 관찰 합성 화면</title>
+<main id="root" style="max-width: 1160px; margin: auto; padding: 12px"></main>
+<script type="module">
+  // Vite 개발 서버에서 /tests/weekly-drawdown-guide.html을 연다. 실제 API는 호출하지 않는다.
+  import { createElement as h } from "react";
+  import { createRoot } from "react-dom/client";
+  import WeeklyDrawdownGuide, { WeeklyDrawdownTip } from "../src/components/WeeklyDrawdownGuide";
+  import "../src/styles.css";
+  import { cases } from "./weekly-drawdown-cases.mjs";
+
+  const root = createRoot(document.getElementById("root"));
+  function render(name) {
+    if (!Object.hasOwn(cases, name)) throw new Error("알 수 없는 합성 사례 " + name);
+    const observation = cases[name] ?? { status: "unavailable", reason: null };
+    root.render(h("div", { className: "chart-read-wrap on", "data-case": name },
+      h("div", { className: "chart-and-fills" }, h(WeeklyDrawdownTip)),
+      h("details", { open: true, className: "chart-read" },
+        h("summary", {}, "지금 이 차트 읽기"),
+        h("div", { className: "chart-read-body" },
+          h(WeeklyDrawdownGuide, { observation, key: name }),
+        ),
+      ),
+    ));
+  }
+  const sample = new URLSearchParams(location.search).get("case");
+  render(sample || "rebound");
+  window.renderWeeklyDrawdownCase = render;
+</script>

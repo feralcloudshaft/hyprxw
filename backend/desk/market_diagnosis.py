@@ -1,0 +1,455 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+"""Point-in-time index diagnosis. Build from an approved export; serve only the compact snapshot."""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import tempfile
+import threading
+from collections import defaultdict, deque
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from statistics import fmean, pstdev
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+
+from . import krx, market_calendar
+from .ttl_cache import TTLCache
+
+Index = Literal["kospi", "nasdaq100", "sp500"]
+Range = Literal["1y", "3y", "max"]
+MARKETS = {"kospi": "kr", "nasdaq100": "us", "sp500": "us"}
+Status = Literal["ok", "stale", "missing", "unsupported"]
+DEFAULT_PATH = Path.home() / ".tradingagents" / "market-diagnosis" / "kospi.json"
+CACHE_SEC = 30
+LOOKBACK = 252
+BREADTH_METHOD = "시점별 구성종목의 분할 조정 252거래일 신고가% - 신저가%의 거래일별 주간 산술평균"
+PBR_METHOD = "공식 지수 일별 PBR의 주간 산술평균, 전체 기준 기간 완료 주의 모표준편차"
+log = logging.getLogger(__name__)
+
+
+class InvalidExport(ValueError):
+    """A structural error with a diagnostic safe to report."""
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result: dict = {}
+    for key, value in pairs:
+        if key in result:
+            raise InvalidExport("duplicate_json_key")
+        result[key] = value
+    return result
+
+
+def _decode_export_line(line: str) -> dict:
+    result = json.loads(line, object_pairs_hook=_unique_object)
+    if not isinstance(result, dict):
+        raise InvalidExport("expected_json_object")
+    return result
+
+
+class FiniteModel(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+
+class InputHeader(FiniteModel):
+    index: Index
+    version: Literal[1]
+    as_of: date
+    baseline_start: date
+    sessions: list[date]
+    breadth_source: str | None = None
+    pbr_source: str | None = None
+
+
+def _boolean_bar_as_missing(value: object) -> object:
+    # Pydantic's float conversion would otherwise turn an invalid flag into a price of 0 or 1.
+    if isinstance(value, (list, tuple)) and len(value) == 2 and any(isinstance(price, bool) for price in value):
+        return None
+    return value
+
+
+AdjustedBar = Annotated[tuple[float, float] | None, BeforeValidator(_boolean_bar_as_missing)]
+
+
+class DailyInput(FiniteModel):
+    date: date
+    members: set[str] | None = None
+    bars: dict[str, AdjustedBar] = Field(default_factory=dict)
+    pbr: float | None = None
+
+
+class Coverage(FiniteModel):
+    observed_days: int
+    expected_days: int
+
+
+class Week(FiniteModel):
+    week: date
+    as_of: date | None
+    value: float | None
+    partial: bool
+    coverage: Coverage
+
+
+class BreadthWeek(Week):
+    high_pct: float | None
+    low_pct: float | None
+    sample_size: int
+    eligible_members: int
+
+
+class Baseline(FiniteModel):
+    start: date | None = None
+    end: date | None = None
+    count: int = 0
+    mean: float | None = None
+    sd: float | None = None
+    minus_1sd: float | None = None
+    plus_1sd: float | None = None
+    minus_2sd: float | None = None
+    plus_2sd: float | None = None
+    reason: Literal["insufficient_weeks"] | None = "insufficient_weeks"
+
+
+class Snapshot(FiniteModel):
+    index: Index
+    version: Literal[1]
+    as_of: date
+    baseline_start: date
+    breadth_source: str | None
+    pbr_source: str | None
+    breadth: list[BreadthWeek]
+    pbr: list[Week]
+
+
+    @model_validator(mode="after")
+    def check_weeks(self) -> Snapshot:
+        for series in (self.breadth, self.pbr):
+            previous = date.min
+            for point in series:
+                if not previous < point.week <= _monday(self.as_of) or point.week.weekday() != 0:
+                    raise ValueError("Snapshot weeks must be ordered Mondays within the as-of date")
+                if (point.value is None) != (point.as_of is None):
+                    raise ValueError("A weekly observation requires both value and date")
+                if point.as_of is not None:
+                    if point.as_of > self.as_of or _monday(point.as_of) != point.week:
+                        raise ValueError("Observation must belong to its week and not exceed the snapshot date")
+                    if MARKETS[self.index] == "us" and not market_calendar.is_open("us", point.as_of):
+                        raise ValueError("US observation must be an exchange session")
+                previous = point.week
+        return self
+
+
+@dataclass
+class PriceWindow:
+    last: int = -2
+    length: int = 0
+    highs: deque[tuple[int, float]] = field(default_factory=deque)
+    lows: deque[tuple[int, float]] = field(default_factory=deque)
+
+    def push(self, session: int, high: float, low: float) -> tuple[bool, bool] | None:
+        if self.last != session - 1:
+            self.length = 0
+            self.highs.clear()
+            self.lows.clear()
+        self.last = session
+        self.length += 1
+        cutoff = session - LOOKBACK + 1
+        for values in (self.highs, self.lows):
+            if values and values[0][0] < cutoff:
+                values.popleft()
+        record = None
+        if self.length >= LOOKBACK:
+            record = (high > self.highs[0][1], low < self.lows[0][1])
+        while self.highs and high >= self.highs[-1][1]:
+            self.highs.pop()
+        while self.lows and low <= self.lows[-1][1]:
+            self.lows.pop()
+        self.highs.append((session, high))
+        self.lows.append((session, low))
+        return record
+
+
+@dataclass
+class WeekCounts:
+    expected: int = 0
+    partial: bool = False
+    high_pcts: list[float] = field(default_factory=list)
+    low_pcts: list[float] = field(default_factory=list)
+    breadth_at: date | None = None
+    sample_size: int = 0
+    eligible_members: int = 0
+    pbrs: list[float] = field(default_factory=list)
+    pbr_at: date | None = None
+
+    def breadth(self, week: date) -> BreadthWeek:
+        high_pct = fmean(self.high_pcts) if self.high_pcts else None
+        low_pct = fmean(self.low_pcts) if self.low_pcts else None
+        return BreadthWeek(week=week, as_of=self.breadth_at, partial=self.partial,
+                           coverage=Coverage(observed_days=len(self.high_pcts), expected_days=self.expected),
+                           value=high_pct - low_pct if high_pct is not None and low_pct is not None else None,
+                           high_pct=high_pct, low_pct=low_pct, sample_size=self.sample_size,
+                           eligible_members=self.eligible_members)
+
+    def pbr(self, week: date) -> Week:
+        return Week(week=week, as_of=self.pbr_at, partial=self.partial,
+                    coverage=Coverage(observed_days=len(self.pbrs), expected_days=self.expected),
+                    value=fmean(self.pbrs) if self.pbrs else None)
+
+
+def _monday(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
+def _sessions(market: str, first: date, last: date) -> list[date]:
+    return [day for i in range((last - first).days + 1)
+            if market_calendar.is_open(market, day := first + timedelta(days=i))]
+
+
+def _days(lines: Iterable[str], sessions: set[date], export_as_of: date) -> Iterator[DailyInput]:
+    prior = date.min
+    for line in lines:
+        if not line.strip():
+            continue
+        row = DailyInput.model_validate(_decode_export_line(line))
+        if row.date <= prior or row.date not in sessions:
+            raise ValueError("Daily rows must be unique exchange sessions in ascending order")
+        if row.date > export_as_of:
+            raise ValueError("Daily row after export as-of date")
+        prior = row.date
+        yield row
+
+
+def build(lines: Iterable[str], as_of: date | None = None) -> Snapshot:
+    """Process the supplied exchange calendar and skip future observations, including in the baseline."""
+    rows = iter(lines)
+    header = InputHeader.model_validate(_decode_export_line(next(rows, "")))
+    return _build(header, _days(rows, set(header.sessions), header.as_of), as_of)
+
+
+def _build(header: InputHeader, daily: Iterator[DailyInput], as_of: date | None = None) -> Snapshot:
+    """Aggregate ordered, validated daily rows on the declared exchange calendar."""
+    if not header.sessions or header.sessions != sorted(set(header.sessions)):
+        raise ValueError("Exchange sessions must be nonempty, unique, and in ascending order")
+    as_of = header.as_of if as_of is None else as_of
+    if as_of > header.as_of or header.baseline_start > as_of:
+        raise ValueError("The as-of date must fall within the export and on or after the baseline start")
+
+    # The date sequence, unlike observations, must be complete so the lookback cannot skip a missing day.
+    market = MARKETS[header.index]
+    first = header.sessions[0]
+    last = _monday(header.as_of) + timedelta(days=6)
+    if first > as_of or header.sessions != _sessions(market, first, last):
+        raise ValueError(f"{market.upper()} calendar must include all open sessions through the export's week")
+
+    row = next(daily, None)
+    weeks: dict[date, WeekCounts] = defaultdict(WeekCounts)
+    # The export may start midweek. Count preceding sessions as missing so that week cannot enter the baseline.
+    first_week = _monday(first)
+    weeks[first_week].expected = len(_sessions(market, first_week, first - timedelta(days=1)))
+    windows: dict[str, PriceWindow] = {}
+    for number, day in enumerate(header.sessions):
+        week = _monday(day)
+        if week > _monday(as_of):
+            break
+        counts = weeks[week]
+        if day > as_of:
+            counts.partial = True
+            continue
+        counts.expected += 1
+        if row is None or row.date != day:
+            continue
+        if header.breadth_source:
+            _observe_breadth(counts, row, number, windows)
+        if header.pbr_source and row.pbr is not None and row.pbr > 0:
+            counts.pbrs.append(row.pbr)
+            counts.pbr_at = day
+        row = next(daily, None)
+
+    # Validate the rest of the export without using its observations for a historical replay.
+    for _ in daily:
+        pass
+    return Snapshot(index=header.index, version=header.version, as_of=as_of, baseline_start=header.baseline_start,
+                    breadth_source=header.breadth_source, pbr_source=header.pbr_source,
+                    breadth=[c.breadth(w) for w, c in weeks.items() if c.expected and header.breadth_source],
+                    pbr=[c.pbr(w) for w, c in weeks.items() if c.expected and header.pbr_source])
+
+
+def _observe_breadth(counts: WeekCounts, row: DailyInput, number: int, windows: dict[str, PriceWindow]) -> None:
+    sample, highs, lows = 0, 0, 0
+    for symbol, bar in row.bars.items():
+        if bar is None or not 0 < bar[1] <= bar[0]:
+            continue
+        window = windows.get(symbol)
+        if window is None:
+            windows[symbol] = window = PriceWindow()
+        record = window.push(number, *bar)
+        if record is not None and row.members is not None and symbol in row.members:
+            sample += 1
+            highs += record[0]
+            lows += record[1]
+    counts.eligible_members += len(row.members or ())
+    counts.sample_size += sample
+    if sample:
+        counts.high_pcts.append(highs / sample * 100)
+        counts.low_pcts.append(lows / sample * 100)
+        counts.breadth_at = row.date
+
+
+def _baseline(snapshot: Snapshot) -> Baseline:
+    weeks = [p for p in snapshot.pbr if p.week >= snapshot.baseline_start and p.value is not None
+             and not p.partial and p.coverage.observed_days == p.coverage.expected_days]
+    start, end = snapshot.baseline_start, weeks[-1].as_of if weeks else None
+    if len(weeks) < 2:
+        return Baseline(start=start, end=end, count=len(weeks))
+    values = [p.value for p in weeks]
+    mean, sd = fmean(values), pstdev(values)
+    return Baseline(start=start, end=end, count=len(weeks), mean=mean, sd=sd, reason=None,
+                    minus_1sd=mean - sd, plus_1sd=mean + sd, minus_2sd=mean - 2 * sd, plus_2sd=mean + 2 * sd)
+
+
+def _interpret(latest: Week | None, baseline: Baseline | None) -> str | None:
+    if latest is None or latest.value is None:
+        return None
+    if baseline is None:
+        if latest.value > 0:
+            return "신저가보다 신고가 종목 비율이 높습니다."
+        if latest.value < 0:
+            return "신고가보다 신저가 종목 비율이 높습니다."
+        return "신고가와 신저가의 주간 평균 비율이 같습니다."
+    if baseline.plus_1sd is None or baseline.minus_1sd is None:
+        return None
+    if latest.value > baseline.plus_1sd:
+        return "PBR이 이 지수의 과거 평균보다 높습니다."
+    if latest.value < baseline.minus_1sd:
+        return "PBR이 이 지수의 과거 평균보다 낮습니다."
+    return "PBR이 이 지수의 과거 평균 근처입니다."
+
+
+def _range_start(as_of: date, span: Range) -> date:
+    if span == "max":
+        return date.min
+    year = as_of.year - (1 if span == "1y" else 3)
+    try:
+        return as_of.replace(year=year)
+    except ValueError:  # February 29 in a leap year
+        return as_of.replace(year=year, day=28)
+
+
+def _metric(series: list[Week] | list[BreadthWeek], source: str | None, start: date, expected: date,
+            supported: bool, baseline: Baseline | None = None) -> dict:
+    first_week = _monday(start)
+    visible = [p for p in series if p.week >= first_week]
+    last = next((p for p in reversed(series) if p.value is not None), None)
+    latest = last if last is not None and last.week >= first_week else None
+    status: Status
+    if not supported:
+        status, reason = "unsupported", "이 지수의 앱 사용이 확인된 역사 데이터 원천이 없습니다."
+    elif last is None:
+        status, reason = "missing", "이 기간에 승인된 원천의 유효 관측값이 없습니다."
+    elif last.as_of is None or last.as_of < expected:
+        status, reason = "stale", "갱신 예정 기준일보다 이전 관측값입니다."
+    else:
+        status, reason = "ok", None
+    result = {
+        "status": status, "reason": reason, "source": source,
+        "unit": "x" if baseline is not None else "pp",
+        "method": PBR_METHOD if baseline is not None else BREADTH_METHOD,
+        "series": visible, "latest": latest, "interpretation": _interpret(latest, baseline),
+    }
+    if baseline is not None:
+        result["baseline"] = baseline
+    return result
+
+
+class Diagnosis:
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = DEFAULT_PATH if path is None else path
+        self._lock = threading.Lock()
+        self.cache: TTLCache[Index, tuple[Snapshot | None, Baseline]] = TTLCache(max_items=len(MARKETS), ttl=CACHE_SEC)
+
+    def _read(self, index: Index) -> tuple[Snapshot | None, Baseline]:
+        with self._lock:
+            if (hit := self.cache.get(index)) is not None:
+                return hit
+            try:
+                snapshot = Snapshot.model_validate_json(_snapshot_path(self.path, index).read_bytes())
+                if snapshot.index != index:
+                    raise ValueError("Snapshot index does not match its destination")
+            except FileNotFoundError:
+                snapshot = None
+            except (OSError, ValueError) as exc:
+                log.warning("market diagnosis snapshot unavailable: %s", type(exc).__name__)
+                snapshot = None
+            value = (snapshot, _baseline(snapshot) if snapshot is not None else Baseline())
+            self.cache.put(index, value)
+            return value
+
+    def read(self, index: Index, span: Range, now: datetime | None = None) -> dict:
+        now = datetime.now(UTC) if now is None else now
+        market = MARKETS[index]
+        today = market_calendar.local_today(market, now)
+        snapshot, baseline = self._read(index)
+        supported = index == "kospi" or snapshot is not None
+        expected = market_calendar.previous_open(market, today)
+        if market == "kr" and krx.ready_at(expected) > now:
+            expected = market_calendar.previous_open(market, expected)
+        elif (market == "us" and market_calendar.is_open(market, today)
+              and now >= market_calendar.session_close(market, today)):
+            expected = today
+        if snapshot is not None and (snapshot.as_of > today or (
+            market == "us" and any(p.as_of and p.as_of > expected for p in (*snapshot.breadth, *snapshot.pbr))
+        )):
+            snapshot, baseline = None, Baseline()
+        start = _range_start(today, span)
+        return {
+            "index": index,
+            "range": span,
+            "as_of": snapshot.as_of if snapshot is not None else None,
+            "breadth": _metric(snapshot.breadth if snapshot else [], snapshot.breadth_source if snapshot else None,
+                               start, expected, supported),
+            "pbr": _metric(snapshot.pbr if snapshot else [], snapshot.pbr_source if snapshot else None,
+                           start, expected, supported, baseline),
+        }
+
+
+def publish(snapshot: Snapshot, path: Path) -> None:
+    """Replace the previous complete result in one rename."""
+    name = path.stem.lower()
+    if path.suffix.lower() == ".json" and name in MARKETS and name != snapshot.index:
+        raise ValueError("Snapshot cannot replace another index's file")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, encoding="utf-8", mode="w", delete=False) as file:
+            pending = Path(file.name)
+            file.write(snapshot.model_dump_json())
+        os.replace(pending, path)
+    finally:
+        if pending is not None:
+            pending.unlink(missing_ok=True)
+
+
+def _snapshot_path(kospi_path: Path, index: Index) -> Path:
+    return kospi_path if index == "kospi" else kospi_path.with_name(f"{index}.json")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--out", type=Path, help="Defaults to the file named for the input index")
+    parser.add_argument("--as-of", type=date.fromisoformat)
+    args = parser.parse_args()
+    with args.input.open(encoding="utf-8") as source:
+        snapshot = build(source, args.as_of)
+    publish(snapshot, args.out or _snapshot_path(DEFAULT_PATH, snapshot.index))
+
+
+if __name__ == "__main__":
+    main()

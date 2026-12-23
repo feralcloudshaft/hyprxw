@@ -1,0 +1,3062 @@
+{
+ "version": "dc-20260819-d82d6482",
+ "market": "us",
+ "target": "^GSPC",
+ "commit": "9c98a4def5c9",
+ "code": "5798fe263a69",
+ "holdout_days": 92,
+ "holdout_from": "2026-08-20",
+ "edges": [
+  0.3,
+  1.0
+ ],
+ "hold_margin": 10.0,
+ "calls": {
+  "prev_close": {
+   "label": "cc",
+   "extras": [
+    "night"
+   ],
+   "rounds": {
+    "1": {
+     "label": "cc",
+     "extras": [
+      "night"
+     ],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday",
+      "es_night",
+      "nq_night"
+     ],
+     "l2": 0.1,
+     "lambda": 0.1,
+     "cv": {
+      "folds": [
+       2026
+      ],
+      "brier": 0.6538
+     },
+     "train": {
+      "n": 453,
+      "from": "2024-10-21",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.071,
+       0.296,
+       0.36,
+       0.19,
+       0.084
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.754,
+      "called_long_share": 0.538,
+      "direction_ci95": [
+       0.649,
+       0.859
+      ],
+      "stage_hit_rate": 0.492,
+      "brier": 0.6687,
+      "log_loss": 1.2657,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.754
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.938,
+        "direction_hit_rate": 0.754
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.877,
+        "direction_hit_rate": 0.789
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.769,
+        "direction_hit_rate": 0.84
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.646,
+        "direction_hit_rate": 0.905
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.415
+       },
+       "always_short": {
+        "direction_hit_rate": 0.585
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.523
+       },
+       "climatology": {
+        "brier": 0.7908,
+        "stage_hit_rate": 0.246
+       }
+      },
+      "brier_skill": 0.1544,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 4,
+        "called_hit": 2,
+        "actual": 6
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 18,
+        "called_hit": 11,
+        "actual": 17
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 26,
+        "called_hit": 10,
+        "actual": 16
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 14,
+        "called_hit": 7,
+        "actual": 19
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 3,
+        "called_hit": 2,
+        "actual": 7
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 96,
+        "mean_prob": 5.3,
+        "actual_rate": 2.1
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 76,
+        "mean_prob": 15.1,
+        "actual_rate": 9.2
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 72,
+        "mean_prob": 25.5,
+        "actual_rate": 25.0
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 58,
+        "mean_prob": 34.0,
+        "actual_rate": 44.8
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 20,
+        "mean_prob": 43.8,
+        "actual_rate": 50.0
+       },
+       {
+        "lo": 50,
+        "hi": 60,
+        "n": 2,
+        "mean_prob": 53.9,
+        "actual_rate": 50.0
+       },
+       {
+        "lo": 60,
+        "hi": 70,
+        "n": 1,
+        "mean_prob": 61.5,
+        "actual_rate": 100.0
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": 0.0694,
+       "gamma": -0.0039
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": 0.0177,
+       "gamma": -0.1869
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0289,
+       "gamma": -0.0233
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.0269,
+       "gamma": -0.1096
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0394,
+       "gamma": 0.0279
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": 0.0318,
+       "gamma": 0.0437
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": 0.0469,
+       "gamma": -0.1676
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": -0.0341,
+       "gamma": -0.0539
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": -0.0163,
+       "gamma": 0.0527
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": 0.0462,
+       "gamma": -0.0366
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.017,
+       "gamma": -0.0407
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": -0.0145,
+       "gamma": 0.0266
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.0062,
+       "gamma": 0.0162
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.0205,
+       "gamma": -0.074
+      },
+      {
+       "feature": "es_night",
+       "label": "밤사이 S&P 선물",
+       "beta": 0.2046,
+       "gamma": -0.004
+      },
+      {
+       "feature": "nq_night",
+       "label": "밤사이 나스닥 선물",
+       "beta": 0.2081,
+       "gamma": 0.0031
+      }
+     ]
+    },
+    "2": {
+     "label": "cc",
+     "extras": [
+      "night"
+     ],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday",
+      "gap",
+      "es_night",
+      "nq_night"
+     ],
+     "l2": 0.1,
+     "lambda": 0.1,
+     "cv": {
+      "folds": [
+       2026
+      ],
+      "brier": 0.6133
+     },
+     "train": {
+      "n": 453,
+      "from": "2024-10-21",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.071,
+       0.296,
+       0.36,
+       0.19,
+       0.084
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.815,
+      "called_long_share": 0.538,
+      "direction_ci95": [
+       0.721,
+       0.91
+      ],
+      "stage_hit_rate": 0.554,
+      "brier": 0.6006,
+      "log_loss": 1.1225,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.815
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.923,
+        "direction_hit_rate": 0.8
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.862,
+        "direction_hit_rate": 0.821
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.8,
+        "direction_hit_rate": 0.827
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.769,
+        "direction_hit_rate": 0.84
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.415
+       },
+       "always_short": {
+        "direction_hit_rate": 0.585
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.523
+       },
+       "climatology": {
+        "brier": 0.7908,
+        "stage_hit_rate": 0.246
+       }
+      },
+      "brier_skill": 0.2405,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 6,
+        "called_hit": 4,
+        "actual": 6
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 15,
+        "called_hit": 9,
+        "actual": 17
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 25,
+        "called_hit": 12,
+        "actual": 16
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 16,
+        "called_hit": 9,
+        "actual": 19
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 3,
+        "called_hit": 2,
+        "actual": 7
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 124,
+        "mean_prob": 4.3,
+        "actual_rate": 2.4
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 58,
+        "mean_prob": 14.4,
+        "actual_rate": 12.1
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 48,
+        "mean_prob": 25.2,
+        "actual_rate": 16.7
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 47,
+        "mean_prob": 35.1,
+        "actual_rate": 34.0
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 32,
+        "mean_prob": 42.8,
+        "actual_rate": 62.5
+       },
+       {
+        "lo": 50,
+        "hi": 60,
+        "n": 12,
+        "mean_prob": 52.8,
+        "actual_rate": 66.7
+       },
+       {
+        "lo": 60,
+        "hi": 70,
+        "n": 3,
+        "mean_prob": 65.3,
+        "actual_rate": 66.7
+       },
+       {
+        "lo": 70,
+        "hi": 80,
+        "n": 1,
+        "mean_prob": 71.1,
+        "actual_rate": 100.0
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": 0.0468,
+       "gamma": 0.0126
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": 0.0264,
+       "gamma": -0.1785
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0329,
+       "gamma": 0.0198
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.0534,
+       "gamma": -0.0941
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0211,
+       "gamma": 0.039
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": 0.0129,
+       "gamma": 0.0436
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": 0.0347,
+       "gamma": -0.1892
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": -0.0536,
+       "gamma": -0.0726
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": -0.0094,
+       "gamma": 0.0976
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": 0.0551,
+       "gamma": -0.0244
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.0248,
+       "gamma": -0.0422
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": 0.0017,
+       "gamma": 0.0309
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.0036,
+       "gamma": -0.0111
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.0068,
+       "gamma": -0.0938
+      },
+      {
+       "feature": "gap",
+       "label": "오늘 시가 갭",
+       "beta": 0.0343,
+       "gamma": 0.0206
+      },
+      {
+       "feature": "es_night",
+       "label": "밤사이 S&P 선물",
+       "beta": 0.2873,
+       "gamma": 0.0126
+      },
+      {
+       "feature": "nq_night",
+       "label": "밤사이 나스닥 선물",
+       "beta": 0.2015,
+       "gamma": -0.0292
+      }
+     ]
+    }
+   }
+  },
+  "prev_close_plain": {
+   "label": "cc",
+   "extras": [],
+   "rounds": {
+    "1": {
+     "label": "cc",
+     "extras": [],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday"
+     ],
+     "l2": 0.003,
+     "lambda": 0.2,
+     "cv": {
+      "folds": [
+       2024,
+       2025,
+       2026
+      ],
+      "brier": 0.7235
+     },
+     "train": {
+      "n": 2924,
+      "from": "2015-01-02",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.094,
+       0.263,
+       0.365,
+       0.192,
+       0.087
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.508,
+      "called_long_share": 0.723,
+      "direction_ci95": [
+       0.386,
+       0.629
+      ],
+      "stage_hit_rate": 0.246,
+      "brier": 0.7669,
+      "log_loss": 1.5091,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.508
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.754,
+        "direction_hit_rate": 0.571
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.462,
+        "direction_hit_rate": 0.533
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.185,
+        "direction_hit_rate": 0.583
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.062,
+        "direction_hit_rate": 0.5
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.415
+       },
+       "always_short": {
+        "direction_hit_rate": 0.585
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.523
+       },
+       "climatology": {
+        "brier": 0.7901,
+        "stage_hit_rate": 0.246
+       }
+      },
+      "brier_skill": 0.0293,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 6
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 4,
+        "called_hit": 1,
+        "actual": 17
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 61,
+        "called_hit": 15,
+        "actual": 16
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 19
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 7
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 55,
+        "mean_prob": 7.7,
+        "actual_rate": 3.6
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 99,
+        "mean_prob": 15.0,
+        "actual_rate": 18.2
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 132,
+        "mean_prob": 24.8,
+        "actual_rate": 25.0
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 38,
+        "mean_prob": 33.6,
+        "actual_rate": 31.6
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 1,
+        "mean_prob": 40.1,
+        "actual_rate": 0.0
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": -0.0346,
+       "gamma": -0.0717
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": 0.0017,
+       "gamma": -0.0623
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0325,
+       "gamma": 0.0321
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.0495,
+       "gamma": -0.1527
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0601,
+       "gamma": 0.0465
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": 0.0029,
+       "gamma": 0.0312
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": -0.018,
+       "gamma": -0.2703
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": 0.1403,
+       "gamma": -0.0334
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": 0.0187,
+       "gamma": 0.2407
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": -0.0432,
+       "gamma": -0.0644
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.0249,
+       "gamma": -0.0348
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": -0.0068,
+       "gamma": -0.0016
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.0091,
+       "gamma": -0.0121
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.012,
+       "gamma": -0.034
+      }
+     ]
+    },
+    "2": {
+     "label": "cc",
+     "extras": [],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday",
+      "gap"
+     ],
+     "l2": 0.01,
+     "lambda": 0.1,
+     "cv": {
+      "folds": [
+       2024,
+       2025,
+       2026
+      ],
+      "brier": 0.6507
+     },
+     "train": {
+      "n": 2924,
+      "from": "2015-01-02",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.094,
+       0.263,
+       0.365,
+       0.192,
+       0.087
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.785,
+      "called_long_share": 0.569,
+      "direction_ci95": [
+       0.685,
+       0.885
+      ],
+      "stage_hit_rate": 0.4,
+      "brier": 0.6658,
+      "log_loss": 1.2539,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.785
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.908,
+        "direction_hit_rate": 0.797
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.831,
+        "direction_hit_rate": 0.815
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.785,
+        "direction_hit_rate": 0.824
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.723,
+        "direction_hit_rate": 0.851
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.415
+       },
+       "always_short": {
+        "direction_hit_rate": 0.585
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.523
+       },
+       "climatology": {
+        "brier": 0.7901,
+        "stage_hit_rate": 0.246
+       }
+      },
+      "brier_skill": 0.1574,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 6,
+        "called_hit": 3,
+        "actual": 6
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 20,
+        "called_hit": 10,
+        "actual": 17
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 23,
+        "called_hit": 7,
+        "actual": 16
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 11,
+        "called_hit": 4,
+        "actual": 19
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 5,
+        "called_hit": 2,
+        "actual": 7
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 100,
+        "mean_prob": 5.1,
+        "actual_rate": 1.0
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 74,
+        "mean_prob": 15.1,
+        "actual_rate": 13.5
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 65,
+        "mean_prob": 25.3,
+        "actual_rate": 24.6
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 64,
+        "mean_prob": 34.2,
+        "actual_rate": 40.6
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 16,
+        "mean_prob": 43.5,
+        "actual_rate": 56.2
+       },
+       {
+        "lo": 50,
+        "hi": 60,
+        "n": 4,
+        "mean_prob": 52.0,
+        "actual_rate": 25.0
+       },
+       {
+        "lo": 60,
+        "hi": 70,
+        "n": 1,
+        "mean_prob": 66.3,
+        "actual_rate": 100.0
+       },
+       {
+        "lo": 70,
+        "hi": 80,
+        "n": 1,
+        "mean_prob": 71.6,
+        "actual_rate": 100.0
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": 0.0056,
+       "gamma": -0.0407
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": 0.0011,
+       "gamma": -0.1137
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0338,
+       "gamma": 0.0145
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.0331,
+       "gamma": -0.1266
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0358,
+       "gamma": 0.0665
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": -0.0017,
+       "gamma": 0.0299
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": 0.0161,
+       "gamma": -0.2293
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": 0.0027,
+       "gamma": -0.055
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": -0.0058,
+       "gamma": 0.168
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": -0.0137,
+       "gamma": -0.0175
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.0139,
+       "gamma": -0.0476
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": -0.0217,
+       "gamma": -0.0036
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.016,
+       "gamma": -0.0103
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.0074,
+       "gamma": -0.0408
+      },
+      {
+       "feature": "gap",
+       "label": "오늘 시가 갭",
+       "beta": 0.427,
+       "gamma": 0.0138
+      }
+     ]
+    }
+   }
+  },
+  "open": {
+   "label": "oc",
+   "extras": [],
+   "rounds": {
+    "1": {
+     "label": "oc",
+     "extras": [],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday"
+     ],
+     "l2": 0.003,
+     "lambda": 0.1,
+     "cv": {
+      "folds": [
+       2024,
+       2025,
+       2026
+      ],
+      "brier": 0.6818
+     },
+     "train": {
+      "n": 2924,
+      "from": "2015-01-02",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.045,
+       0.28,
+       0.415,
+       0.199,
+       0.061
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.477,
+      "called_long_share": 0.769,
+      "direction_ci95": [
+       0.355,
+       0.598
+      ],
+      "stage_hit_rate": 0.415,
+      "brier": 0.7107,
+      "log_loss": 1.3465,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.477
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.385,
+        "direction_hit_rate": 0.36
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.062,
+        "direction_hit_rate": 0.0
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.015,
+        "direction_hit_rate": 0.0
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.0,
+        "direction_hit_rate": null
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.462
+       },
+       "always_short": {
+        "direction_hit_rate": 0.538
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.538
+       },
+       "climatology": {
+        "brier": 0.7034,
+        "stage_hit_rate": 0.415
+       }
+      },
+      "brier_skill": -0.0103,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 2
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 15
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 65,
+        "called_hit": 27,
+        "actual": 27
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 18
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 3
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 95,
+        "mean_prob": 6.3,
+        "actual_rate": 3.2
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 40,
+        "mean_prob": 12.6,
+        "actual_rate": 12.5
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 132,
+        "mean_prob": 24.4,
+        "actual_rate": 25.0
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 41,
+        "mean_prob": 34.7,
+        "actual_rate": 41.5
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 17,
+        "mean_prob": 44.7,
+        "actual_rate": 41.2
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": -0.0136,
+       "gamma": -0.078
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": -0.0029,
+       "gamma": -0.0598
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0337,
+       "gamma": 0.0421
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.0313,
+       "gamma": -0.1604
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0283,
+       "gamma": 0.0724
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": -0.0018,
+       "gamma": 0.0182
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": 0.0302,
+       "gamma": -0.2816
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": 0.0235,
+       "gamma": -0.059
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": -0.0243,
+       "gamma": 0.2424
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": -0.0198,
+       "gamma": -0.0469
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.0159,
+       "gamma": -0.0438
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": -0.021,
+       "gamma": -0.0126
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.0173,
+       "gamma": 0.011
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.0131,
+       "gamma": -0.0541
+      }
+     ]
+    },
+    "2": {
+     "label": "oc",
+     "extras": [],
+     "edges": [
+      0.3,
+      1.0
+     ],
+     "features": [
+      "t_ret1",
+      "t_ret5",
+      "t_ret20",
+      "t_ma20",
+      "t_oc1",
+      "t_rv",
+      "t_atrp",
+      "kospi_ret1",
+      "vix_lvl",
+      "vix_chg",
+      "tnx_chg",
+      "dxy_chg",
+      "expiry",
+      "monday",
+      "gap"
+     ],
+     "l2": 0.003,
+     "lambda": 0.2,
+     "cv": {
+      "folds": [
+       2024,
+       2025,
+       2026
+      ],
+      "brier": 0.6814
+     },
+     "train": {
+      "n": 2924,
+      "from": "2015-01-02",
+      "to": "2026-08-19",
+      "stage_share": [
+       0.045,
+       0.28,
+       0.415,
+       0.199,
+       0.061
+      ]
+     },
+     "holdout": {
+      "n": 65,
+      "from": "2026-08-20",
+      "to": "2026-11-19",
+      "direction_hit_rate": 0.492,
+      "called_long_share": 0.692,
+      "direction_ci95": [
+       0.371,
+       0.614
+      ],
+      "stage_hit_rate": 0.4,
+      "brier": 0.7021,
+      "log_loss": 1.3278,
+      "margins": [
+       {
+        "margin": 0.0,
+        "coverage": 1.0,
+        "direction_hit_rate": 0.492
+       },
+       {
+        "margin": 0.05,
+        "coverage": 0.646,
+        "direction_hit_rate": 0.548
+       },
+       {
+        "margin": 0.1,
+        "coverage": 0.338,
+        "direction_hit_rate": 0.591
+       },
+       {
+        "margin": 0.15,
+        "coverage": 0.185,
+        "direction_hit_rate": 0.5
+       },
+       {
+        "margin": 0.2,
+        "coverage": 0.062,
+        "direction_hit_rate": 0.5
+       }
+      ],
+      "baselines": {
+       "always_long": {
+        "direction_hit_rate": 0.462
+       },
+       "always_short": {
+        "direction_hit_rate": 0.538
+       },
+       "follow_yesterday": {
+        "direction_hit_rate": 0.538
+       },
+       "climatology": {
+        "brier": 0.7034,
+        "stage_hit_rate": 0.415
+       }
+      },
+      "brier_skill": 0.0018,
+      "per_stage": [
+       {
+        "stage": "strong_long",
+        "label": "강한 롱",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 2
+       },
+       {
+        "stage": "weak_long",
+        "label": "약한 롱",
+        "called": 1,
+        "called_hit": 0,
+        "actual": 15
+       },
+       {
+        "stage": "flat",
+        "label": "약보합",
+        "called": 64,
+        "called_hit": 26,
+        "actual": 27
+       },
+       {
+        "stage": "weak_short",
+        "label": "약한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 18
+       },
+       {
+        "stage": "strong_short",
+        "label": "강한 숏",
+        "called": 0,
+        "called_hit": 0,
+        "actual": 3
+       }
+      ],
+      "calibration": [
+       {
+        "lo": 0,
+        "hi": 10,
+        "n": 97,
+        "mean_prob": 6.0,
+        "actual_rate": 3.1
+       },
+       {
+        "lo": 10,
+        "hi": 20,
+        "n": 52,
+        "mean_prob": 14.3,
+        "actual_rate": 9.6
+       },
+       {
+        "lo": 20,
+        "hi": 30,
+        "n": 107,
+        "mean_prob": 24.6,
+        "actual_rate": 28.0
+       },
+       {
+        "lo": 30,
+        "hi": 40,
+        "n": 51,
+        "mean_prob": 34.5,
+        "actual_rate": 39.2
+       },
+       {
+        "lo": 40,
+        "hi": 50,
+        "n": 18,
+        "mean_prob": 43.8,
+        "actual_rate": 38.9
+       }
+      ]
+     },
+     "coefficients": [
+      {
+       "feature": "t_ret1",
+       "label": "전일 등락",
+       "beta": -0.0078,
+       "gamma": -0.0688
+      },
+      {
+       "feature": "t_ret5",
+       "label": "5일 흐름",
+       "beta": -0.0017,
+       "gamma": -0.0645
+      },
+      {
+       "feature": "t_ret20",
+       "label": "20일 흐름",
+       "beta": 0.0339,
+       "gamma": 0.0345
+      },
+      {
+       "feature": "t_ma20",
+       "label": "20일선 이격",
+       "beta": -0.028,
+       "gamma": -0.1497
+      },
+      {
+       "feature": "t_oc1",
+       "label": "전일 시가→종가",
+       "beta": -0.0215,
+       "gamma": 0.0648
+      },
+      {
+       "feature": "t_rv",
+       "label": "최근 변동성(5일/20일)",
+       "beta": -0.0027,
+       "gamma": 0.0208
+      },
+      {
+       "feature": "t_atrp",
+       "label": "ATR 수준",
+       "beta": 0.0348,
+       "gamma": -0.2821
+      },
+      {
+       "feature": "kospi_ret1",
+       "label": "오늘 코스피",
+       "beta": -0.0047,
+       "gamma": -0.0496
+      },
+      {
+       "feature": "vix_lvl",
+       "label": "VIX 수준",
+       "beta": -0.0257,
+       "gamma": 0.2309
+      },
+      {
+       "feature": "vix_chg",
+       "label": "VIX 변화",
+       "beta": -0.0152,
+       "gamma": -0.0365
+      },
+      {
+       "feature": "tnx_chg",
+       "label": "미 10년물 금리 변화",
+       "beta": -0.0127,
+       "gamma": -0.0483
+      },
+      {
+       "feature": "dxy_chg",
+       "label": "달러인덱스 변화",
+       "beta": -0.023,
+       "gamma": -0.0112
+      },
+      {
+       "feature": "expiry",
+       "label": "만기일",
+       "beta": -0.0189,
+       "gamma": 0.0103
+      },
+      {
+       "feature": "monday",
+       "label": "월요일",
+       "beta": 0.0112,
+       "gamma": -0.0554
+      },
+      {
+       "feature": "gap",
+       "label": "오늘 시가 갭",
+       "beta": 0.0907,
+       "gamma": -0.0362
+      }
+     ]
+    }
+   }
+  }
+ },
+ "variants": [
+  {
+   "round": 1,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.003,
+   "lambda": 0.1,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.045,
+    0.28,
+    0.415,
+    0.199,
+    0.061
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.477,
+   "direction_ci95": [
+    0.355,
+    0.598
+   ],
+   "stage_hit_rate": 0.415,
+   "brier": 0.7107,
+   "brier_skill": -0.0103,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.477
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.385,
+     "direction_hit_rate": 0.36
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.062,
+     "direction_hit_rate": 0.0
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.015,
+     "direction_hit_rate": 0.0
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.0,
+     "direction_hit_rate": null
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7034,
+     "stage_hit_rate": 0.415
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 2
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 65,
+     "called_hit": 27,
+     "actual": 27
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 18
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 3
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "label": "oc",
+   "extras": [
+    "night"
+   ],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.1,
+   "lambda": 0.5,
+   "train_n": 453,
+   "train_from": "2024-10-21",
+   "stage_share": [
+    0.033,
+    0.289,
+    0.404,
+    0.23,
+    0.044
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.646,
+   "direction_ci95": [
+    0.53,
+    0.762
+   ],
+   "stage_hit_rate": 0.415,
+   "brier": 0.6987,
+   "brier_skill": 0.0022,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.646
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.4,
+     "direction_hit_rate": 0.5
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.046,
+     "direction_hit_rate": 0.0
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.0,
+     "direction_hit_rate": null
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.0,
+     "direction_hit_rate": null
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7002,
+     "stage_hit_rate": 0.415
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 2
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 65,
+     "called_hit": 27,
+     "actual": 27
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 18
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 3
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "label": "cc",
+   "extras": [],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.003,
+   "lambda": 0.2,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.094,
+    0.263,
+    0.365,
+    0.192,
+    0.087
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.508,
+   "direction_ci95": [
+    0.386,
+    0.629
+   ],
+   "stage_hit_rate": 0.246,
+   "brier": 0.7669,
+   "brier_skill": 0.0293,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.508
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.754,
+     "direction_hit_rate": 0.571
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.462,
+     "direction_hit_rate": 0.533
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.185,
+     "direction_hit_rate": 0.583
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.062,
+     "direction_hit_rate": 0.5
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.415
+    },
+    "always_short": {
+     "direction_hit_rate": 0.585
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.523
+    },
+    "climatology": {
+     "brier": 0.7901,
+     "stage_hit_rate": 0.246
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 4,
+     "called_hit": 1,
+     "actual": 17
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 61,
+     "called_hit": 15,
+     "actual": 16
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 19
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 7
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "label": "cc",
+   "extras": [
+    "night"
+   ],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.1,
+   "lambda": 0.1,
+   "train_n": 453,
+   "train_from": "2024-10-21",
+   "stage_share": [
+    0.071,
+    0.296,
+    0.36,
+    0.19,
+    0.084
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.754,
+   "direction_ci95": [
+    0.649,
+    0.859
+   ],
+   "stage_hit_rate": 0.492,
+   "brier": 0.6687,
+   "brier_skill": 0.1544,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.754
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.938,
+     "direction_hit_rate": 0.754
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.877,
+     "direction_hit_rate": 0.789
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.769,
+     "direction_hit_rate": 0.84
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.646,
+     "direction_hit_rate": 0.905
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.415
+    },
+    "always_short": {
+     "direction_hit_rate": 0.585
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.523
+    },
+    "climatology": {
+     "brier": 0.7908,
+     "stage_hit_rate": 0.246
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 4,
+     "called_hit": 2,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 18,
+     "called_hit": 11,
+     "actual": 17
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 26,
+     "called_hit": 10,
+     "actual": 16
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 14,
+     "called_hit": 7,
+     "actual": 19
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 3,
+     "called_hit": 2,
+     "actual": 7
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.25,
+    0.75
+   ],
+   "l2": 0.01,
+   "lambda": 0.2,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.103,
+    0.255,
+    0.353,
+    0.176,
+    0.113
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.462,
+   "direction_ci95": [
+    0.34,
+    0.583
+   ],
+   "stage_hit_rate": 0.369,
+   "brier": 0.7574,
+   "brier_skill": -0.0109,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.462
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.431,
+     "direction_hit_rate": 0.393
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.077,
+     "direction_hit_rate": 0.2
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.015,
+     "direction_hit_rate": 0.0
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.0,
+     "direction_hit_rate": null
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7493,
+     "stage_hit_rate": 0.369
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 4
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 65,
+     "called_hit": 24,
+     "actual": 24
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 14
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 8
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.133,
+    0.605
+   ],
+   "l2": 0.003,
+   "lambda": 0.2,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.158,
+    0.277,
+    0.199,
+    0.224,
+    0.142
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.492,
+   "direction_ci95": [
+    0.371,
+    0.614
+   ],
+   "stage_hit_rate": 0.246,
+   "brier": 0.7996,
+   "brier_skill": -0.0154,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.492
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.523,
+     "direction_hit_rate": 0.412
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.138,
+     "direction_hit_rate": 0.444
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.015,
+     "direction_hit_rate": 0.0
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.0,
+     "direction_hit_rate": null
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7875,
+     "stage_hit_rate": 0.277
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 13,
+     "called_hit": 3,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 44,
+     "called_hit": 11,
+     "actual": 18
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 14
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 6,
+     "called_hit": 2,
+     "actual": 15
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 2,
+     "called_hit": 0,
+     "actual": 12
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.003,
+   "lambda": 0.2,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.045,
+    0.28,
+    0.415,
+    0.199,
+    0.061
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.492,
+   "direction_ci95": [
+    0.371,
+    0.614
+   ],
+   "stage_hit_rate": 0.4,
+   "brier": 0.7021,
+   "brier_skill": 0.0018,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.492
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.646,
+     "direction_hit_rate": 0.548
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.338,
+     "direction_hit_rate": 0.591
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.185,
+     "direction_hit_rate": 0.5
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.062,
+     "direction_hit_rate": 0.5
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7034,
+     "stage_hit_rate": 0.415
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 2
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 1,
+     "called_hit": 0,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 64,
+     "called_hit": 26,
+     "actual": 27
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 18
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "oc",
+   "extras": [
+    "night"
+   ],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.003,
+   "lambda": 0.35,
+   "train_n": 453,
+   "train_from": "2024-10-21",
+   "stage_share": [
+    0.033,
+    0.289,
+    0.404,
+    0.23,
+    0.044
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.615,
+   "direction_ci95": [
+    0.497,
+    0.734
+   ],
+   "stage_hit_rate": 0.477,
+   "brier": 0.6554,
+   "brier_skill": 0.0641,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.615
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.846,
+     "direction_hit_rate": 0.618
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.615,
+     "direction_hit_rate": 0.7
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.462,
+     "direction_hit_rate": 0.867
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.292,
+     "direction_hit_rate": 0.895
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7002,
+     "stage_hit_rate": 0.415
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 1,
+     "called_hit": 0,
+     "actual": 2
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 5,
+     "called_hit": 3,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 54,
+     "called_hit": 24,
+     "actual": 27
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 4,
+     "called_hit": 3,
+     "actual": 18
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 1,
+     "called_hit": 1,
+     "actual": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "cc",
+   "extras": [],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.01,
+   "lambda": 0.1,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.094,
+    0.263,
+    0.365,
+    0.192,
+    0.087
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.785,
+   "direction_ci95": [
+    0.685,
+    0.885
+   ],
+   "stage_hit_rate": 0.4,
+   "brier": 0.6658,
+   "brier_skill": 0.1574,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.785
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.908,
+     "direction_hit_rate": 0.797
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.831,
+     "direction_hit_rate": 0.815
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.785,
+     "direction_hit_rate": 0.824
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.723,
+     "direction_hit_rate": 0.851
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.415
+    },
+    "always_short": {
+     "direction_hit_rate": 0.585
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.523
+    },
+    "climatology": {
+     "brier": 0.7901,
+     "stage_hit_rate": 0.246
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 6,
+     "called_hit": 3,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 20,
+     "called_hit": 10,
+     "actual": 17
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 23,
+     "called_hit": 7,
+     "actual": 16
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 11,
+     "called_hit": 4,
+     "actual": 19
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 5,
+     "called_hit": 2,
+     "actual": 7
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "cc",
+   "extras": [
+    "night"
+   ],
+   "edges": [
+    0.3,
+    1.0
+   ],
+   "l2": 0.1,
+   "lambda": 0.1,
+   "train_n": 453,
+   "train_from": "2024-10-21",
+   "stage_share": [
+    0.071,
+    0.296,
+    0.36,
+    0.19,
+    0.084
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.815,
+   "direction_ci95": [
+    0.721,
+    0.91
+   ],
+   "stage_hit_rate": 0.554,
+   "brier": 0.6006,
+   "brier_skill": 0.2405,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.815
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.923,
+     "direction_hit_rate": 0.8
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.862,
+     "direction_hit_rate": 0.821
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.8,
+     "direction_hit_rate": 0.827
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.769,
+     "direction_hit_rate": 0.84
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.415
+    },
+    "always_short": {
+     "direction_hit_rate": 0.585
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.523
+    },
+    "climatology": {
+     "brier": 0.7908,
+     "stage_hit_rate": 0.246
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 6,
+     "called_hit": 4,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 15,
+     "called_hit": 9,
+     "actual": 17
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 25,
+     "called_hit": 12,
+     "actual": 16
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 16,
+     "called_hit": 9,
+     "actual": 19
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 3,
+     "called_hit": 2,
+     "actual": 7
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.25,
+    0.75
+   ],
+   "l2": 0.003,
+   "lambda": 0.35,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.103,
+    0.255,
+    0.353,
+    0.176,
+    0.113
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.492,
+   "direction_ci95": [
+    0.371,
+    0.614
+   ],
+   "stage_hit_rate": 0.369,
+   "brier": 0.7522,
+   "brier_skill": -0.0039,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.492
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.646,
+     "direction_hit_rate": 0.571
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.231,
+     "direction_hit_rate": 0.6
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.092,
+     "direction_hit_rate": 0.5
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.031,
+     "direction_hit_rate": 1.0
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7493,
+     "stage_hit_rate": 0.369
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 4
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 15
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 65,
+     "called_hit": 24,
+     "actual": 24
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 14
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 8
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "label": "oc",
+   "extras": [],
+   "edges": [
+    0.133,
+    0.605
+   ],
+   "l2": 0.003,
+   "lambda": 0.2,
+   "train_n": 2924,
+   "train_from": "2015-01-02",
+   "stage_share": [
+    0.158,
+    0.277,
+    0.199,
+    0.224,
+    0.142
+   ],
+   "n": 65,
+   "from": "2026-08-20",
+   "to": "2026-11-19",
+   "direction_hit_rate": 0.462,
+   "direction_ci95": [
+    0.34,
+    0.583
+   ],
+   "stage_hit_rate": 0.2,
+   "brier": 0.7943,
+   "brier_skill": -0.0086,
+   "margins": [
+    {
+     "margin": 0.0,
+     "coverage": 1.0,
+     "direction_hit_rate": 0.462
+    },
+    {
+     "margin": 0.05,
+     "coverage": 0.677,
+     "direction_hit_rate": 0.591
+    },
+    {
+     "margin": 0.1,
+     "coverage": 0.385,
+     "direction_hit_rate": 0.56
+    },
+    {
+     "margin": 0.15,
+     "coverage": 0.215,
+     "direction_hit_rate": 0.571
+    },
+    {
+     "margin": 0.2,
+     "coverage": 0.092,
+     "direction_hit_rate": 0.5
+    }
+   ],
+   "baselines": {
+    "always_long": {
+     "direction_hit_rate": 0.462
+    },
+    "always_short": {
+     "direction_hit_rate": 0.538
+    },
+    "follow_yesterday": {
+     "direction_hit_rate": 0.538
+    },
+    "climatology": {
+     "brier": 0.7875,
+     "stage_hit_rate": 0.277
+    }
+   },
+   "per_stage": [
+    {
+     "stage": "strong_long",
+     "label": "강한 롱",
+     "called": 14,
+     "called_hit": 2,
+     "actual": 6
+    },
+    {
+     "stage": "weak_long",
+     "label": "약한 롱",
+     "called": 32,
+     "called_hit": 8,
+     "actual": 18
+    },
+    {
+     "stage": "flat",
+     "label": "약보합",
+     "called": 0,
+     "called_hit": 0,
+     "actual": 14
+    },
+    {
+     "stage": "weak_short",
+     "label": "약한 숏",
+     "called": 10,
+     "called_hit": 2,
+     "actual": 15
+    },
+    {
+     "stage": "strong_short",
+     "label": "강한 숏",
+     "called": 9,
+     "called_hit": 1,
+     "actual": 12
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "selection": "판정 정의(전일 종가 대비 + 야간 선물)는 같은 검증 90일의 변형 비교를 보고 골랐다 — 숫자가 조금 낙관적일 수 있다",
+  "night": "야간 선물 특징은 야후 60분봉이 약 2년뿐이라 학습이 1.4~1.8년이다",
+  "gap": "2차의 전일 종가 대비 적중에는 이미 찍힌 시가 갭 몫이 크다"
+ },
+ "not_run": {
+  "news": "GDELT 뉴스 톤 기록이 이 PC 에 거의 없어(2개 파일) 넣지 않음",
+  "live_only": "KIS 야간선물 · 선물 수급 · VKOSPI · 커뮤니티는 과거 기록이 없어 모델 밖(context)"
+ },
+ "answers": {
+  "kospi": "yahoo",
+  "note": "KRX 일봉(krx_daily)을 주지 않아 국장 정답 · 특징은 야후 ^KS11 이다"
+ }
+}
